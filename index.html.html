@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sales One CRM</title>
+  <style>
+    :root{
+      --header-bg:rgba(0,0,0,0.85);
+      --text-dark:#111827;
+      --text-light:#f9fafb;
+      --brand1:#FF6600;
+      --brand2:#FF8A33;
+      --danger:#e11d48;
+      --success:#16a34a;
+      --panel:#f9fafb;
+      --border:#e5e7eb;
+      --shadow:0 10px 25px rgba(0,0,0,.08);
+      --radius:12px;
+    }
+
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,Roboto,sans-serif;background:#ffffff;color:var(--text-dark)}
+
+    header{position:sticky;top:0;z-index:10;background:var(--header-bg);color:var(--text-light);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.1)}
+    .bar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;max-width:1280px;margin:0 auto}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:40px;height:40px;border-radius:10px;object-fit:cover}
+    h1{margin:0;font-size:18px;letter-spacing:.3px}
+    .controls{display:flex;gap:10px;align-items:center}
+    .search{padding:10px 12px;border:1px solid var(--border);border-radius:999px;min-width:260px}
+    .btn{padding:8px 14px;border:none;border-radius:8px;cursor:pointer;font-weight:600;transition:.2s}
+    .btn.primary{background:var(--brand1);color:#fff}
+    .btn.muted{background:#e5e7eb;color:#111827}
+    .btn.danger{background:var(--danger);color:#fff}
+
+    main{max-width:1280px;margin:30px auto;padding:0 20px}
+    .tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+    .tab{padding:10px 14px;border-radius:999px;background:#f3f4f6;color:#374151;cursor:pointer;border:1px solid var(--border);font-weight:500}
+    .tab.active{background:var(--brand1);color:#fff;border-color:var(--brand1)}
+
+    .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:20px}
+    h2{margin-top:0;color:var(--text-dark)}
+    p{color:#374151;line-height:1.6}
+
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--border)}
+    th{background:#f9fafb;color:#374151;font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+    tr:hover td{background:#f3f4f6}
+
+    .kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;overflow-x:auto}
+    .lane{background:#f9fafb;border:1px dashed var(--border);border-radius:10px;padding:10px;min-height:150px}
+    .lane-header{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 8px;font-weight:600;color:#374151}
+    .lane-count{font-size:12px;color:#6b7280}
+    .deal{border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;background:#fff;box-shadow:var(--shadow);cursor:grab}
+    .deal:active{cursor:grabbing}
+    .deal small{color:#6b7280}
+
+    dialog{border:none;border-radius:12px;width:min(640px,95%);padding:0;box-shadow:var(--shadow)}
+    dialog::backdrop{background:rgba(0,0,0,0.4)}
+    .dlg-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#f9fafb;border-bottom:1px solid var(--border)}
+    .dlg-body{padding:18px}
+    .dlg-actions{padding:14px 18px;background:#f9fafb;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+    label{font-size:12px;color:#6b7280}
+    input,select,textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:15px}
+    textarea{min-height:80px}
+
+    .hidden{display:none!important}
+    .right{margin-left:auto}
+    .pill{padding:4px 10px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:12px}
+    .toast{position:fixed;bottom:18px;right:18px;background:#111827;color:#fff;border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+
+    /* Badge de atraso */
+    .badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;line-height:1}
+    .badge.red{background:#dc2626}
+    .name-with-badge{display:inline-flex;align-items:center;gap:6px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <img src="https://media.licdn.com/dms/image/v2/D4D0BAQFwtjZu2vGwTw/company-logo_100_100/B4DZZuX_OWG4AU-/0/1745608505377/sales_onenet_logo?e=1764201600&v=beta&t=QPAE-gDfvbSU9igShUQchR0Le0i9TjxeMvZApJ-JcXs" alt="Sales One logo" class="logo" />
+        <h1>Sales One CRM</h1>
+      </div>
+      <div class="controls">
+        <input id="search" class="search" placeholder="Pesquisar contatos, negócios, atividades…" />
+        <button id="btnAddContact" class="btn primary">Adicionar contato</button>
+        <button id="btnAddDeal" class="btn" style="background:var(--brand2);color:#111827">Novo negócio</button>
+        <button id="btnAddActivity" class="btn muted">Nova atividade</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-tab="contatos">Contatos</div>
+      <div class="tab" data-tab="negocios">Negócios</div>
+      <div class="tab" data-tab="atividades">Atividades</div>
+      <div class="tab" data-tab="dashboard">Dashboard</div>
+    </div>
+
+    <!-- Contatos -->
+    <section id="contatos" class="card tabpane">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2>Contatos</h2>
+        <button id="btnNewContactTop" class="btn primary">Novo contato</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Empresa</th>
+            <th>E-mail</th>
+            <th>Telefone</th>
+            <th>Origem</th>
+            <th>Última atividade</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="contactsTbody"></tbody>
+      </table>
+    </section>
+
+    <!-- Negócios -->
+    <section id="negocios" class="card tabpane hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2>Funil de Vendas</h2>
+        <button id="btnNewDealTop" class="btn" style="background:var(--brand2);color:#111827">Novo negócio</button>
+      </div>
+      <div class="kanban" id="kanban"></div>
+    </section>
+
+    <!-- Atividades -->
+    <section id="atividades" class="card tabpane hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2>Atividades</h2>
+        <button id="btnNewActivityTop" class="btn muted">Nova atividade</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>Contato</th>
+            <th>Data</th>
+            <th>Status</th>
+            <th>Notas</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="activitiesTbody"></tbody>
+      </table>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="card tabpane hidden">
+      <h2>Dashboard</h2>
+      <div id="summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div>
+      <div style="margin-top:16px">
+        <h3 style="margin:0 0 8px">Por estágio</h3>
+        <div id="byStage" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dialog: Contato -->
+  <dialog id="dlgContact">
+    <div class="dlg-header">
+      <strong id="dlgContactTitle">Novo contato</strong>
+      <button class="btn muted" onclick="closeDialog('dlgContact')">Fechar</button>
+    </div>
+    <form id="formContact" class="dlg-body">
+      <input type="hidden" name="id" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label>Nome</label><input name="name" required /></div>
+        <div><label>Cargo / Função</label><input name="role" /></div>
+        <div><label>Empresa</label><input name="company" /></div>
+        <div><label>Segmento</label><input name="segment" /></div>
+        <div><label>E-mail</label><input name="email" type="email" /></div>
+        <div><label>Telefone</label><input name="phone" /></div>
+        <div><label>Cidade</label><input name="city" /></div>
+        <div><label>Estado</label><input name="state" /></div>
+        <div><label>Origem</label>
+          <select name="source">
+            <option>Inbound</option><option>Outbound</option><option>Indicação</option><option>Tráfego Pago</option><option>Evento</option><option>Outro</option>
+          </select>
+        </div>
+        <div><label>LinkedIn</label><input name="linkedin" /></div>
+      </div>
+      <div style="margin-top:10px"><label>Notas</label><textarea name="notes"></textarea></div>
+      <div class="dlg-actions">
+        <button type="button" class="btn danger left" id="btnDeleteContact" title="Excluir">Excluir</button>
+        <span class="right"></span>
+        <button type="button" class="btn muted" onclick="closeDialog('dlgContact')">Cancelar</button>
+        <button class="btn primary" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: Negócio -->
+  <dialog id="dlgDeal">
+    <div class="dlg-header">
+      <strong id="dlgDealTitle">Novo negócio</strong>
+      <button class="btn muted" onclick="closeDialog('dlgDeal')">Fechar</button>
+    </div>
+    <form id="formDeal" class="dlg-body">
+      <input type="hidden" name="id" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label>Título</label><input name="title" required /></div>
+        <div><label>Contato</label><select name="contactId" id="dealContact"></select></div>
+        <div><label>Valor (R$)</label><input name="amount" type="number" step="0.01" min="0" /></div>
+        <div><label>Probabilidade (%)</label><input name="prob" type="number" step="1" min="0" max="100" value="30" /></div>
+        <div><label>Etapa</label><select name="stage" id="dealStage"></select></div>
+        <div><label>Vendedor/Gestor</label><select name="owner"><option value="">Selecione...</option><option>Erick</option><option>Enzo</option><option>Gabriel</option></select></div>
+        <div><label>Data prevista</label><input name="expectedClose" type="date" /></div>
+      </div>
+      <div style="margin-top:10px"><label>Notas</label><textarea name="notes"></textarea></div>
+      <div class="dlg-actions">
+        <button type="button" class="btn danger left" id="btnDeleteDeal" title="Excluir">Excluir</button>
+        <span class="right"></span>
+        <button type="button" class="btn muted" onclick="closeDialog('dlgDeal')">Cancelar</button>
+        <button class="btn primary" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: Atividade -->
+  <dialog id="dlgActivity">
+    <div class="dlg-header">
+      <strong id="dlgActivityTitle">Nova atividade</strong>
+      <button class="btn muted" onclick="closeDialog('dlgActivity')">Fechar</button>
+    </div>
+    <form id="formActivity" class="dlg-body">
+      <input type="hidden" name="id" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label>Tipo</label>
+          <select name="type">
+            <option>Ligação</option><option>Reunião</option><option>E-mail</option><option>WhatsApp</option><option>Outro</option>
+          </select>
+        </div>
+        <div><label>Contato</label><select name="contactId" id="activityContact"></select></div>
+        <div><label>Relacionar a um negócio (opcional)</label><select name="dealId" id="activityDeal"></select></div>
+        <div><label>Data</label><input name="date" type="date" /></div>
+        <div><label>Hora</label><input name="time" type="time" /></div>
+        <div><label>Status</label><select name="status"><option>Pendente</option><option>Concluída</option></select></div>
+      </div>
+      <div style="margin-top:10px"><label>Notas</label><textarea name="notes"></textarea></div>
+      <div class="dlg-actions">
+        <button type="button" class="btn danger left" id="btnDeleteActivity" title="Excluir">Excluir</button>
+        <span class="right"></span>
+        <button type="button" class="btn muted" onclick="closeDialog('dlgActivity')">Cancelar</button>
+        <button class="btn primary" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // ===== Estado & Persistência =====
+    const STAGES = ["Novas Oportunidades","Contato","Reunião Agendada","Proposta","Negociação","Fechamento","Ganho","Perdido"];
+    const DBKEY = "salesone_crm_v1";
+    let state = { contacts:[], deals:[], activities:[] };
+
+    function uid(){ return crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2); }
+    function save(){ localStorage.setItem(DBKEY, JSON.stringify(state)); }
+    function load(){
+      const raw = localStorage.getItem(DBKEY);
+      if(raw){ state = JSON.parse(raw); }
+      else{
+        // Seed inicial
+        const c1 = {id:uid(), name:"João Silva", company:"WD Engenharia", email:"joao@wd.com", phone:"(31) 99999-1111", source:"Outbound", lastActivity:new Date().toISOString()};
+        const c2 = {id:uid(), name:"Ana Souza", company:"Clínica Solar", email:"ana@solar.com", phone:"(31) 98888-2222", source:"Tráfego Pago"};
+        state.contacts=[c1,c2];
+        state.deals=[
+          {id:uid(), title:"Gestão Ads - Clínica Solar", contactId:c2.id, amount:2800, prob:20, stage:"Novas Oportunidades", owner:"Erick", createdAt:Date.now()},
+          {id:uid(), title:"Contrato WD - Assessoria", contactId:c1.id, amount:3500, prob:60, stage:"Contato", owner:"Enzo", createdAt:Date.now()}
+        ];
+        state.activities=[
+          {id:uid(), type:"Reunião", contactId:c1.id, date:today(), time:"10:00", status:"Pendente", notes:"Apresentação inicial"}
+        ];
+        save();
+      }
+    }
+
+    function today(){ return new Date().toISOString().slice(0,10); }
+    function fmtDate(d){ if(!d) return "—"; try{ return new Date(d).toLocaleDateString('pt-BR'); }catch(e){return d} }
+    function money(v){ if(v==null||v==='') return 'R$\u00A00,00'; return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+    // ===== UI Helpers =====
+    function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); setTimeout(()=>el.classList.add('hidden'), 2200); }
+    function openDialog(id){ document.getElementById(id).showModal(); }
+    function closeDialog(id){ document.getElementById(id).close(); }
+    function setOptions(sel, arr, getLabel=o=>o, getVal=o=>o){ sel.innerHTML = arr.map(o=>`<option value="${getVal(o)}">${getLabel(o)}</option>`).join(''); }
+
+    // Gradiente por probabilidade (frio->quente)
+    function heatColor(prob){
+      const t = Math.max(0, Math.min(1, (parseFloat(prob)||0)/100));
+      const h = 215*(1-t) + 8*t; // azul -> vermelho
+      const s = 14*(1-t) + 90*t; // mais saturado quando quente
+      const l = 56*(1-t) + 44*t; // claro -> escuro
+      const bg1 = `hsla(${h}, ${s}%, ${l}%, .22)`;
+      const bg2 = `hsla(${h}, ${Math.min(100,s+10)}%, ${Math.max(0,l-6)}%, .18)`;
+      const border = `hsla(${h}, ${s}%, ${Math.max(0,l-10)}%, .5)`;
+      return {bg:`linear-gradient(180deg, ${bg1}, ${bg2})`, border};
+    }
+
+    function contactName(id){ return state.contacts.find(c=>c.id===id)?.name || '—'; }
+    function hasOverdue(contactId){
+      const t = today();
+      return state.activities.some(a=> a.contactId===contactId && a.status==='Pendente' && a.date && a.date < t);
+    }
+
+    // ===== Render Contatos =====
+    function renderContacts(filter=""){
+      const tbody = document.getElementById('contactsTbody');
+      const q = filter.toLowerCase();
+      const rows = state.contacts
+        .filter(c=> (`${c.name} ${c.company||''} ${c.email||''}`.toLowerCase()).includes(q))
+        .map(c=>{
+          const last = c.lastActivity ? fmtDate(c.lastActivity) : '—';
+          const badge = hasOverdue(c.id) ? `<span class="badge red" title="Atividade pendente em atraso">1</span>` : '';
+          return `<tr>
+            <td><span class="name-with-badge">${c.name} ${badge}</span></td>
+            <td>${c.company||'—'}</td>
+            <td>${c.email||'—'}</td>
+            <td>${c.phone||'—'}</td>
+            <td>${c.source||'—'}</td>
+            <td><span>${last}</span></td>
+            <td style="text-align:right">
+              <button class="btn muted" onclick='editContact("${c.id}")'>Editar</button>
+              <button class="btn danger" onclick='deleteContact("${c.id}")'>Excluir</button>
+            </td>
+          </tr>`;
+        });
+      tbody.innerHTML = rows.join('') || `<tr><td colspan="7"><em>Nenhum contato encontrado.</em></td></tr>`;
+    }
+
+    function editContact(id){
+      const c = state.contacts.find(x=>x.id===id);
+      const dlg = document.getElementById('dlgContact');
+      dlg.querySelector('#dlgContactTitle').textContent = 'Editar contato';
+      dlg.querySelector('[name="id"]').value = c.id;
+      dlg.querySelector('[name="name"]').value = c.name||'';
+      dlg.querySelector('[name="role"]').value = c.role||'';
+      dlg.querySelector('[name="company"]').value = c.company||'';
+      dlg.querySelector('[name="segment"]').value = c.segment||'';
+      dlg.querySelector('[name="email"]').value = c.email||'';
+      dlg.querySelector('[name="phone"]').value = c.phone||'';
+      dlg.querySelector('[name="city"]').value = c.city||'';
+      dlg.querySelector('[name="state"]').value = c.state||'';
+      dlg.querySelector('[name="source"]').value = c.source||'Inbound';
+      dlg.querySelector('[name="linkedin"]').value = c.linkedin||'';
+      dlg.querySelector('[name="notes"]').value = c.notes||'';
+      document.getElementById('btnDeleteContact').onclick = ()=>{ deleteContact(id); };
+      openDialog('dlgContact');
+    }
+
+    function deleteContact(id){
+      const contact = state.contacts.find(c=>c.id===id);
+      if(!contact) return;
+      if(confirm(`Excluir o contato "${contact.name}"? Isso também removerá negócios e atividades vinculados.`)){
+        const dealIds = state.deals.filter(d=>d.contactId===id).map(d=>d.id);
+        state.deals = state.deals.filter(d=>d.contactId!==id);
+        state.activities = state.activities.filter(a=> a.contactId!==id && !dealIds.includes(a.dealId));
+        state.contacts = state.contacts.filter(c=>c.id!==id);
+        save(); renderAll(); closeDialog('dlgContact'); toast('Contato excluído');
+      }
+    }
+
+    // ===== Render Negócios (Kanban) =====
+    function renderKanban(filter=""){
+      const board = document.getElementById('kanban');
+      board.innerHTML = '';
+      const perLane = {}; STAGES.forEach(s=>perLane[s]=[]);
+      const q = filter.toLowerCase();
+      state.deals.forEach(d=>{
+        const joined = `${d.title} ${contactName(d.contactId)} ${d.stage}`.toLowerCase();
+        if(joined.includes(q)) perLane[d.stage]?.push(d);
+      });
+
+      STAGES.forEach(stage=>{
+        const lane = document.createElement('div');
+        lane.className='lane';
+        lane.dataset.stage = stage;
+        lane.ondragover = (e)=>{ e.preventDefault(); };
+        lane.ondrop = (e)=>{ e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); moveDeal(id, stage); };
+
+        const header = document.createElement('div');
+        header.className='lane-header';
+        header.innerHTML = `<span>${stage}</span> <span class="lane-count">(${perLane[stage].length})</span>`;
+        lane.appendChild(header);
+
+        perLane[stage].forEach(d=>{
+          const el = document.createElement('div');
+          el.className='deal';
+          el.draggable=true;
+          el.ondragstart = (e)=>{ e.dataTransfer.setData('text/plain', d.id); };
+
+          // Cores do card por status/etapa
+          if(d.stage==='Ganho'){
+            el.style.background = 'linear-gradient(180deg, rgba(22,163,74,.18), rgba(22,163,74,.14))';
+            el.style.borderColor = 'rgba(22,163,74,.55)';
+          } else if(d.stage==='Perdido'){
+            el.style.background = 'linear-gradient(180deg, rgba(220,38,38,.22), rgba(220,38,38,.16))';
+            el.style.borderColor = 'rgba(220,38,38,.55)';
+          } else {
+            const heat = heatColor(d.prob||0);
+            el.style.background = heat.bg;
+            el.style.borderColor = heat.border;
+          }
+
+          const overdueBadge = hasOverdue(d.contactId) ? `<span class="badge red" title="Atividade pendente em atraso">1</span>` : '';
+          const owner = d.owner ? ` • <span>${d.owner}</span>` : '';
+
+          el.innerHTML = `
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+              <strong>${d.title}</strong>
+              <div style="display:flex;gap:6px">
+                <button class="btn muted no-drag" style="padding:6px 10px" data-action="edit" data-id="${d.id}">Editar</button>
+                <button class="btn danger no-drag" style="padding:6px 10px" data-action="delete" data-id="${d.id}">Excluir</button>
+              </div>
+            </div>
+            <small><span class="name-with-badge">${contactName(d.contactId)} ${overdueBadge}</span> • ${money(d.amount)} • ${d.prob||0}%${owner}</small>
+          `;
+          const open = ()=> editDeal(d.id);
+          el.addEventListener('click', ev=>{ if((ev.target instanceof HTMLElement) && ev.target.closest('button')) return; open(); });
+          el.addEventListener('dblclick', ev=>{ if((ev.target instanceof HTMLElement) && ev.target.closest('button')) return; open(); });
+          el.querySelectorAll('button.no-drag').forEach(b=>{
+            b.setAttribute('draggable','false');
+            b.addEventListener('dragstart', ev=>{ ev.preventDefault(); ev.stopPropagation(); });
+            ['mousedown','mouseup','mousemove','touchstart','touchmove'].forEach(evt=> b.addEventListener(evt, ev=> ev.stopPropagation()));
+            b.addEventListener('click', ev=>{
+              ev.preventDefault(); ev.stopPropagation();
+              const id = b.getAttribute('data-id');
+              const act = b.getAttribute('data-action');
+              if(act==='edit') editDeal(id); else if(act==='delete') deleteDeal(id);
+            });
+          });
+          lane.appendChild(el);
+        });
+
+        board.appendChild(lane);
+      });
+    }
+
+    function moveDeal(id, stage){
+      const d = state.deals.find(x=>x.id===id); if(!d) return; const wasGanho = d.stage==='Ganho';
+      d.stage = stage;
+      if(stage==='Ganho' && !wasGanho){ d.closedAt = Date.now(); }
+      if(stage!=='Ganho' && wasGanho){ delete d.closedAt; }
+      save(); renderKanban(document.getElementById('search').value); renderDashboard();
+    }
+
+    function editDeal(id){
+      const d = state.deals.find(x=>x.id===id);
+      const dlg = document.getElementById('dlgDeal');
+      dlg.querySelector('#dlgDealTitle').textContent = 'Editar negócio';
+      dlg.querySelector('[name="id"]').value = d.id;
+      dlg.querySelector('[name="title"]').value = d.title||'';
+      refreshDealContactOptions(); refreshStageOptions();
+      dlg.querySelector('[name="contactId"]').value = d.contactId||'';
+      dlg.querySelector('[name="amount"]').value = d.amount||'';
+      dlg.querySelector('[name="prob"]').value = d.prob||30;
+      dlg.querySelector('[name="stage"]').value = d.stage||STAGES[0];
+      dlg.querySelector('[name="owner"]').value = d.owner||'';
+      dlg.querySelector('[name="expectedClose"]').value = d.expectedClose||'';
+      dlg.querySelector('[name="notes"]').value = d.notes||'';
+      document.getElementById('btnDeleteDeal').onclick = ()=>{ deleteDeal(id); closeDialog('dlgDeal'); };
+      openDialog('dlgDeal');
+    }
+
+    function deleteDeal(id){
+      const d = state.deals.find(x=>x.id===id);
+      if(!d) return;
+      const ok = confirm(`Excluir o negócio "${d.title}"?`);
+      if(ok){
+        state.deals = state.deals.filter(x=>x.id!==id);
+        state.activities = state.activities.map(a=> a.dealId===id ? {...a, dealId: undefined} : a);
+        save();
+        const q = document.getElementById('search').value || '';
+        renderContacts(q); renderKanban(q); renderActivities(q); renderDashboard();
+        try{ document.getElementById('dlgDeal').open && closeDialog('dlgDeal'); }catch(e){}
+        toast('Negócio excluído');
+      }
+    }
+
+    // ===== Render Atividades =====
+    function renderActivities(filter=""){
+      const tbody = document.getElementById('activitiesTbody');
+      const q = filter.toLowerCase();
+      const rows = state.activities
+        .slice().sort((a,b)=> (a.date||'').localeCompare(b.date||''))
+        .filter(a=> (`${a.type} ${contactName(a.contactId)} ${a.status} ${a.notes||''}`.toLowerCase()).includes(q))
+        .map(a=> `
+          <tr>
+            <td>${a.type}</td>
+            <td>${contactName(a.contactId)}</td>
+            <td>${fmtDate(a.date)} ${a.time? ('• '+a.time): ''}</td>
+            <td><span class="pill">${a.status}</span></td>
+            <td>${a.notes||'—'}</td>
+            <td style="text-align:right">
+              <button class="btn muted" onclick='editActivity("${a.id}")'>Editar</button>
+              <button class="btn danger" onclick='deleteActivity("${a.id}")'>Excluir</button>
+            </td>
+          </tr>`
+        );
+      tbody.innerHTML = rows.join('') || `<tr><td colspan="6"><em>Sem atividades.</em></td></tr>`;
+    }
+
+    function editActivity(id){
+      const a = state.activities.find(x=>x.id===id);
+      const dlg = document.getElementById('dlgActivity');
+      dlg.querySelector('#dlgActivityTitle').textContent = 'Editar atividade';
+      dlg.querySelector('[name="id"]').value = a.id;
+      refreshActivityOptions();
+      dlg.querySelector('[name="type"]').value = a.type;
+      dlg.querySelector('[name="contactId"]').value = a.contactId||'';
+      dlg.querySelector('[name="dealId"]').value = a.dealId||'';
+      dlg.querySelector('[name="date"]').value = a.date||today();
+      dlg.querySelector('[name="time"]').value = a.time||'';
+      dlg.querySelector('[name="status"]').value = a.status||'Pendente';
+      dlg.querySelector('[name="notes"]').value = a.notes||'';
+      document.getElementById('btnDeleteActivity').onclick = ()=> deleteActivity(id);
+      openDialog('dlgActivity');
+    }
+
+    function deleteActivity(id){
+      const a = state.activities.find(x=>x.id===id); if(!a) return;
+      if(confirm('Excluir atividade?')){
+        state.activities = state.activities.filter(x=>x.id!==id);
+        save(); renderAll(); closeDialog('dlgActivity'); toast('Atividade excluída');
+      }
+    }
+
+    // ===== Dashboard =====
+    function renderDashboard(){
+      const total = state.deals.length;
+      const ganhos = state.deals.filter(d=>d.stage==='Ganho');
+      const perdidos = state.deals.filter(d=>d.stage==='Perdido');
+      const andamento = state.deals.filter(d=>!['Ganho','Perdido'].includes(d.stage));
+      const somaGanhos = ganhos.reduce((s,d)=> s + (+d.amount||0), 0);
+      const ticketMedio = ganhos.length ? (somaGanhos/ganhos.length) : 0;
+      const tempoMedio = (()=>{
+        const tempos = ganhos.filter(d=>d.createdAt && d.closedAt).map(d=> (d.closedAt - d.createdAt)/(1000*60*60*24));
+        if(!tempos.length) return 0; return tempos.reduce((a,b)=>a+b,0)/tempos.length;
+      })();
+
+      const summary = document.getElementById('summary');
+      summary.innerHTML = `
+        <div class="card" style="margin:0"><strong>Em andamento:</strong> ${andamento.length}</div>
+        <div class="card" style="margin:0"><strong>Ganhos:</strong> ${ganhos.length} — ${money(somaGanhos)}</div>
+        <div class="card" style="margin:0"><strong>Perdidos:</strong> ${perdidos.length}</div>
+        <div class="card" style="margin:0"><strong>Ticket médio (ganhos):</strong> ${money(ticketMedio)}</div>
+        <div class="card" style="margin:0"><strong>Tempo médio de fechamento:</strong> ${tempoMedio.toFixed(1)} dias</div>`;
+
+      const byStage = document.getElementById('byStage');
+      byStage.innerHTML = STAGES.map(s=>{
+        const n = state.deals.filter(d=>d.stage===s).length;
+        return `<div class="card" style="margin:0"><span class="pill">${s}</span> <strong>${n}</strong></div>`;
+      }).join('');
+    }
+
+    // ===== Util =====
+    function refreshDealContactOptions(){ setOptions(document.getElementById('dealContact'), state.contacts, c=>c.name, c=>c.id); }
+    function refreshStageOptions(){ setOptions(document.getElementById('dealStage'), STAGES); }
+    function refreshActivityOptions(){ setOptions(document.getElementById('activityContact'), state.contacts, c=>c.name, c=>c.id); setOptions(document.getElementById('activityDeal'), state.deals, d=>d.title, d=>d.id); }
+
+    function renderAll(){
+      const q = document.getElementById('search').value || '';
+      renderContacts(q); renderKanban(q); renderActivities(q); renderDashboard();
+      refreshDealContactOptions(); refreshStageOptions(); refreshActivityOptions();
+    }
+
+    // ===== Eventos =====
+    function bindEvents(){
+      // Tabs
+      document.querySelectorAll('.tab').forEach(t=>{
+        t.addEventListener('click',()=>{
+          document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+          t.classList.add('active');
+          const tab = t.dataset.tab || t.textContent.toLowerCase();
+          document.querySelectorAll('.tabpane').forEach(p=>p.classList.add('hidden'));
+          document.getElementById(tab).classList.remove('hidden');
+        });
+      });
+
+      // Busca
+      document.getElementById('search').addEventListener('input', e=>{
+        const q = e.target.value; renderContacts(q); renderKanban(q); renderActivities(q);
+      });
+
+      // Ações topo
+      const openNewContact = ()=>{ const dlg = document.getElementById('dlgContact'); dlg.querySelector('#dlgContactTitle').textContent = 'Novo contato'; dlg.querySelector('form').reset(); dlg.querySelector('[name="id"]').value=''; document.getElementById('btnDeleteContact').onclick = ()=>{}; openDialog('dlgContact'); };
+      document.getElementById('btnAddContact').onclick = openNewContact; document.getElementById('btnNewContactTop').onclick = openNewContact;
+
+      const openNewDeal = ()=>{ const dlg = document.getElementById('dlgDeal'); dlg.querySelector('#dlgDealTitle').textContent = 'Novo negócio'; dlg.querySelector('form').reset(); dlg.querySelector('[name="id"]').value=''; refreshDealContactOptions(); refreshStageOptions(); document.getElementById('btnDeleteDeal').onclick = ()=>{}; openDialog('dlgDeal'); };
+      document.getElementById('btnAddDeal').onclick = openNewDeal; document.getElementById('btnNewDealTop').onclick = openNewDeal;
+
+      const openNewActivity = ()=>{ const dlg = document.getElementById('dlgActivity'); dlg.querySelector('#dlgActivityTitle').textContent = 'Nova atividade'; dlg.querySelector('form').reset(); dlg.querySelector('[name="id"]').value=''; refreshActivityOptions(); document.getElementById('btnDeleteActivity').onclick = ()=>{}; openDialog('dlgActivity'); };
+      document.getElementById('btnAddActivity').onclick = openNewActivity; document.getElementById('btnNewActivityTop').onclick = openNewActivity;
+
+      // Submits
+      document.getElementById('formContact').onsubmit = (e)=>{
+        e.preventDefault(); const f = new FormData(e.target); const obj = Object.fromEntries(f.entries());
+        if(obj.id){ const i = state.contacts.findIndex(c=>c.id===obj.id); state.contacts[i] = {...state.contacts[i], ...obj}; }
+        else { obj.id = uid(); obj.lastActivity=null; state.contacts.push(obj); }
+        save(); renderAll(); closeDialog('dlgContact'); toast('Contato salvo');
+      };
+
+      document.getElementById('formDeal').onsubmit = (e)=>{
+        e.preventDefault(); const f = new FormData(e.target); const obj = Object.fromEntries(f.entries());
+        obj.amount = parseFloat(obj.amount||0); obj.prob = parseInt(obj.prob||0,10);
+        if(obj.id){ const i = state.deals.findIndex(d=>d.id===obj.id); state.deals[i] = {...state.deals[i], ...obj}; }
+        else { obj.id = uid(); obj.createdAt = Date.now(); state.deals.push(obj); }
+        save(); renderAll(); closeDialog('dlgDeal'); toast('Negócio salvo');
+      };
+
+      document.getElementById('formActivity').onsubmit = (e)=>{
+        e.preventDefault(); const f = new FormData(e.target); const obj = Object.fromEntries(f.entries());
+        if(obj.id){ const i = state.activities.findIndex(a=>a.id===obj.id); state.activities[i] = {...state.activities[i], ...obj}; }
+        else { obj.id = uid(); state.activities.push(obj); }
+        const c = state.contacts.find(c=>c.id===obj.contactId); if(c){ c.lastActivity = obj.date ? new Date(obj.date + (obj.time? ('T'+obj.time+':00'):'T00:00:00')).toISOString() : new Date().toISOString(); }
+        save(); renderAll(); closeDialog('dlgActivity'); toast('Atividade salva');
+      };
+    }
+
+    // ===== Init =====
+    load();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
