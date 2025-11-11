@@ -285,7 +285,7 @@
 
     function today(){ return new Date().toISOString().slice(0,10); }
     function fmtDate(d){ if(!d) return "—"; try{ return new Date(d).toLocaleDateString('pt-BR'); }catch(e){return d} }
-    function money(v){ if(v==null||v==='') return 'R$\u00A00,00'; return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+    function money(v){ if(v==null||v==='') return 'R$\\u00A00,00'; return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
 
     // ===== UI Helpers =====
     function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); setTimeout(()=>el.classList.add('hidden'), 2200); }
